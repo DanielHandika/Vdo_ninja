@@ -23,6 +23,18 @@ Pastikan dua aplikasi gratis berikut sudah terpasang di **PC Windows** yang akan
 
 ---
 
+## Alur Penggunaan Singkat
+
+```mermaid
+flowchart TD
+    A["1. Siapkan Node.js & Git di PC Windows"] --> B["2. Klik dua kali MULAI-SERVER.bat"]
+    B --> C["3. Pilih nomor jaringan Wi-Fi / LAN & tunggu server aktif"]
+    C --> D["4. Jika pakai HP, pasang file certs/rootCA.crt di HP"]
+    D --> E["5. Buka alamat https://IP-ANDA:8443 di HP & PC/OBS"]
+```
+
+---
+
 ## Cara Kerjanya (Skema Sederhana)
 
 Di mode biasa, VDO.Ninja membutuhkan internet untuk membuka halaman web dan menghubungkan antar perangkat. Dengan repository ini, **PC Windows Anda berperan sebagai pusat lokal**:
@@ -41,18 +53,6 @@ flowchart LR
 ```
 
 > **Catatan:** Setelah persiapan pertama selesai, seluruh proses kirim dan tonton video berjalan di jaringan lokal Anda sendiri, tetap lancar meskipun router tidak tersambung ke internet.
-
----
-
-## Alur Penggunaan Singkat
-
-```mermaid
-flowchart TD
-    A["1. Siapkan Node.js & Git di PC Windows"] --> B["2. Klik dua kali MULAI-SERVER.bat"]
-    B --> C["3. Pilih nomor jaringan Wi-Fi / LAN & tunggu server aktif"]
-    C --> D["4. Jika pakai HP, pasang file certs/rootCA.crt di HP"]
-    D --> E["5. Buka alamat https://IP-ANDA:8443 di HP & PC/OBS"]
-```
 
 ---
 
