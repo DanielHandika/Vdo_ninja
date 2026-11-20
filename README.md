@@ -9,6 +9,20 @@ Cocok untuk:
 
 ---
 
+## Persiapan Sebelum Mulai
+
+Pastikan dua aplikasi gratis berikut sudah terpasang di **PC Windows** yang akan dijadikan server:
+
+1. **Node.js (disarankan versi LTS / 22 ke atas)**  
+   Unduh dan pasang dari [nodejs.org](https://nodejs.org/).
+2. **Git for Windows** *(sudah termasuk OpenSSL di dalamnya)*  
+   Unduh dan pasang dari [git-scm.com/download/win](https://git-scm.com/download/win).  
+   *(Alternatif: jika sudah memasang OpenSSL versi Windows secara terpisah, Anda tidak wajib memasang Git.)*
+
+> **Tentang koneksi internet:** Saat **pertama kali** menjalankan `MULAI-SERVER.bat`, PC perlu tersambung ke internet sebentar agar skrip bisa mengunduh komponen pendukung Node.js secara otomatis. Setelah berhasil, pemakaian berikutnya bisa dilakukan **sepenuhnya tanpa internet**.
+
+---
+
 ## Cara Kerjanya (Skema Sederhana)
 
 Di mode biasa, VDO.Ninja membutuhkan internet untuk membuka halaman web dan menghubungkan antar perangkat. Dengan repository ini, **PC Windows Anda berperan sebagai pusat lokal**:
@@ -39,20 +53,6 @@ flowchart TD
     C --> D["4. Jika pakai HP, pasang file certs/rootCA.crt di HP"]
     D --> E["5. Buka alamat https://IP-ANDA:8443 di HP & PC/OBS"]
 ```
-
----
-
-## Persiapan Sebelum Mulai
-
-Pastikan dua aplikasi gratis berikut sudah terpasang di **PC Windows** yang akan dijadikan server:
-
-1. **Node.js (disarankan versi LTS / 22 ke atas)**  
-   Unduh dan pasang dari [nodejs.org](https://nodejs.org/).
-2. **Git for Windows** *(sudah termasuk OpenSSL di dalamnya)*  
-   Unduh dan pasang dari [git-scm.com/download/win](https://git-scm.com/download/win).  
-   *(Alternatif: jika sudah memasang OpenSSL versi Windows secara terpisah, Anda tidak wajib memasang Git.)*
-
-> **Tentang koneksi internet:** Saat **pertama kali** menjalankan `MULAI-SERVER.bat`, PC perlu tersambung ke internet sebentar agar skrip bisa mengunduh komponen pendukung Node.js secara otomatis. Setelah berhasil, pemakaian berikutnya bisa dilakukan **sepenuhnya tanpa internet**.
 
 ---
 
