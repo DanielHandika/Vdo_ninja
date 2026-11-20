@@ -4,7 +4,47 @@ set "BASE_DIR=%~dp0"
 setlocal enabledelayedexpansion
 cd /d "!BASE_DIR!"
 
-echo [1/3] Mendeteksi IP jaringan...
+echo [1/4] Memeriksa dependensi Node.js (node_modules)...
+where node >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] Node.js tidak ditemukan di PC ini.
+    echo Silakan install Node.js LTS terlebih dahulu dari: https://nodejs.org/
+    pause
+    exit /b 1
+)
+where npm >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] npm tidak ditemukan di PC ini.
+    echo Pastikan Node.js beserta npm sudah terinstall dengan benar.
+    pause
+    exit /b 1
+)
+
+set "NEED_NPM_INSTALL=0"
+if not exist "!BASE_DIR!node_modules\express\package.json" set "NEED_NPM_INSTALL=1"
+if not exist "!BASE_DIR!node_modules\ws\package.json" set "NEED_NPM_INSTALL=1"
+if not exist "!BASE_DIR!node_modules\cors\package.json" set "NEED_NPM_INSTALL=1"
+
+if "!NEED_NPM_INSTALL!"=="1" (
+    echo [INFO] Folder node_modules belum lengkap. Menjalankan "npm install" secara otomatis...
+    echo        Mohon tunggu, pastikan PC terhubung ke internet untuk instalasi pertama kali.
+    echo.
+    call npm install --no-audit --no-fund
+    if errorlevel 1 (
+        echo.
+        echo [ERROR] Gagal menjalankan "npm install".
+        echo         Pastikan koneksi internet aktif lalu jalankan ulang MULAI-SERVER.bat.
+        pause
+        exit /b 1
+    )
+    echo.
+    echo [OK] Instalasi node_modules berhasil.
+) else (
+    echo [OK] Dependensi node_modules sudah siap.
+)
+echo.
+
+echo [2/4] Mendeteksi IP jaringan...
 echo.
 
 set "IP_COUNT=0"
@@ -82,7 +122,7 @@ echo.
 echo IP yang dipilih: !SELECTED_IP! ^(!SELECTED_DESC!^)
 echo.
 
-echo [2/3] Memeriksa sertifikat SSL untuk IP !SELECTED_IP!...
+echo [3/4] Memeriksa sertifikat SSL untuk IP !SELECTED_IP!...
 if exist "!BASE_DIR!BUAT-SERTIFIKAT.bat" (
     call "!BASE_DIR!BUAT-SERTIFIKAT.bat" --ip "!SELECTED_IP!" --auto --if-needed
     if errorlevel 1 (
@@ -99,7 +139,7 @@ if exist "!BASE_DIR!BUAT-SERTIFIKAT.bat" (
     )
 )
 echo.
-echo [3/3] Menjalankan server VDO.Ninja...
+echo [4/4] Menjalankan server VDO.Ninja...
 
 set "PORT=8443"
 set "WEB_ROOT=!BASE_DIR!site"

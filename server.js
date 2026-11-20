@@ -13,12 +13,41 @@ Browser mode: session.customWSS = false (wss2 in URLs).
 "use strict";
 var fs = require("fs");
 var https = require("https");
+var path = require("path");
+const { execSync } = require("child_process");
+
+/**
+ * Ensure required third-party dependencies exist before loading them.
+ */
+function ensureDependencies() {
+  const required = ["express", "ws", "cors"];
+  const missing = required.filter(mod => {
+    try {
+      require.resolve(mod, { paths: [__dirname] });
+      return false;
+    } catch (error) {
+      return true;
+    }
+  });
+  if (missing.length === 0) return;
+
+  console.log('[INFO] Dependensi belum lengkap (' + missing.join(', ') + '). Menjalankan "npm install" secara otomatis...');
+  try {
+    execSync("npm install --no-audit --no-fund", { cwd: __dirname, stdio: "inherit" });
+    console.log('[OK] Instalasi node_modules berhasil!');
+  } catch (error) {
+    console.error('[ERROR] Gagal menjalankan "npm install" secara otomatis. Jalankan "npm install" secara manual lalu coba lagi.');
+    process.exit(1);
+  }
+}
+
+ensureDependencies();
+
 var express = require("express");
 var app = express();
 const { WebSocketServer, WebSocket } = require("ws");
 const { randomUUID } = require("crypto");
 var cors = require('cors');
-var path = require("path");
 
 // Keep legacy defaults; the guide sets explicit paths for new installations.
 const keyPath = process.env.KEY_PATH || "./key.pem";
