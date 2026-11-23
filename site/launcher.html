@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F4F3EF">
+  <meta name="description" content="Launcher lokal VDO.Ninja untuk memilih Mode Kamera, Mode Director, atau membuka tampilan bawaan VDO.Ninja.">
+  <title>Pilih Mode | VDO.Ninja</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./media/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./media/favicon-16x16.png">
+  <link rel="icon" href="./media/favicon.ico">
+  <script src="./thirdparty/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg-canvas: #F4F3EF;
+      --surface-light: #FFFFFF;
+      --surface-stone: #EAE8E1;
+      --surface-input: #F9F8F5;
+      --surface-dark: #1B1C1E;
+      --surface-dark-icon: #28292D;
+      --border-dark-icon: #3B3D42;
+      --border-subtle: #D8D5CC;
+      --border-input: #8F8C83;
+      --text-primary: #171715;
+      --text-secondary: #54524B;
+      --text-muted: #615E56;
+      --text-on-dark: #FFFFFF;
+      --text-muted-on-dark: #C4C2BC;
+      --text-url-on-dark: #A3A098;
+      --accent-primary: #C4321C;
+      --accent-hover: #A82916;
+      --accent-active: #9A2615;
+      --error-bg: #FDF2F0;
+      --error-text: #9A2615;
+      --btn-dark-hover: #2C2C29;
+      --btn-dark-active: #0B0B0A;
+      --btn-outline-hover: #F4F3EF;
+      --btn-outline-active: #E3E0D7;
+      --font-sans: 'Bahnschrift', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Consolas', 'Liberation Mono', ui-monospace, monospace;
+      --radius-card: 12px;
+      --radius-strip: 10px;
+      --radius-control: 8px;
+      --radius-inner: 4px;
+      --shadow-dark-card: 0 8px 24px rgba(23, 23, 21, 0.10);
+      --shadow-light-card: 0 6px 18px rgba(23, 23, 21, 0.06);
+      --shadow-dark-card-mobile: 0 6px 18px rgba(23, 23, 21, 0.10);
+      --shadow-light-card-mobile: 0 4px 14px rgba(23, 23, 21, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%;
+      scroll-padding-block: 5rem 6rem;
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      inline-size: 1px !important;
+      block-size: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Base interactive affordance & keyboard focus */
+    :where(a[href], button, summary, select, label[for], input[type="checkbox"], input[type="radio"], [role="button"]):not(:disabled):not([aria-disabled="true"]) {
+      cursor: pointer;
+    }
+
+    :where(button, input, select, textarea):is(:disabled, [aria-disabled="true"]) {
+      cursor: not-allowed;
+    }
+
+    :where(a[href], button, input, [tabindex]):focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    .card-camera :where(a[href], button):focus-visible {
+      outline: 2px solid var(--text-on-dark);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+
+    :where(code, .target-url, .preview-url, .server-tag) {
+      overflow-wrap: anywhere;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      inline-size: 100%;
+      min-block-size: 60px;
+      padding-block: max(12px, env(safe-area-inset-top, 0px)) 12px;
+      padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+      background-color: var(--bg-canvas);
+      border-block-end: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .brand-wordmark {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.012em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-inline-size: 0;
+    }
+
+    .brand-link {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 4px;
+      margin: -4px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.012em;
+      color: var(--text-primary);
+      border-radius: var(--radius-inner);
+      min-block-size: 44px;
+      display: inline-flex;
+      align-items: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .breadcrumb-sep {
+      font-size: 1rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .breadcrumb-current {
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .server-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.3;
+      color: var(--text-secondary);
+      background-color: var(--surface-stone);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-inner);
+      padding-block: 4px;
+      padding-inline: 10px;
+      max-inline-size: 100%;
+    }
+
+    .server-proto {
+      display: none;
+    }
+
+    /* Main Shell */
+    .main-shell {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      inline-size: 100%;
+    }
+
+    /* View 1: Launcher */
+    .launcher-view {
+      inline-size: 100%;
+      max-inline-size: 600px;
+      margin-inline: auto;
+      margin-block: auto;
+      padding-block: 28px 32px;
+      padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .launcher-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+    }
+
+    .launcher-heading {
+      font-size: clamp(1.75rem, 1.35rem + 1.15vw, 2.375rem);
+      line-height: 1.16;
+      letter-spacing: -0.015em;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-qr {
+      min-block-size: 44px;
+      font-size: 0.875rem;
+      padding-block: 8px;
+      padding-inline: 14px 16px;
+      flex: none;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+
+    .mode-card {
+      border-radius: var(--radius-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      min-inline-size: 0;
+    }
+
+    .card-camera {
+      background-color: var(--surface-dark);
+      color: var(--text-on-dark);
+      box-shadow: var(--shadow-dark-card-mobile);
+    }
+
+    .card-director {
+      background-color: var(--surface-light);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-light-card-mobile);
+    }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .icon-frame {
+      inline-size: 40px;
+      block-size: 40px;
+      flex: none;
+      border-radius: var(--radius-control);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-frame-dark {
+      background-color: var(--surface-dark-icon);
+      border: 1px solid var(--border-dark-icon);
+      color: var(--text-on-dark);
+    }
+
+    .icon-frame-light {
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .role-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: end;
+    }
+
+    .role-prefix {
+      display: none;
+    }
+
+    .card-camera .role-label {
+      color: var(--text-muted-on-dark);
+    }
+
+    .card-director .role-label {
+      color: var(--text-secondary);
+    }
+
+    .card-text-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: clamp(1.3125rem, 1.18rem + 0.35vw, 1.5rem);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .card-camera .card-desc {
+      color: var(--text-muted-on-dark);
+    }
+
+    .card-director .card-desc {
+      color: var(--text-secondary);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .target-url {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      line-height: 1.35;
+    }
+
+    .card-camera .target-url {
+      color: var(--text-url-on-dark);
+    }
+
+    .card-director .target-url,
+    .template-strip .target-url {
+      color: var(--text-muted);
+    }
+
+    /* Strip: Template VDO.Ninja */
+    .template-strip {
+      background-color: var(--surface-stone);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-strip);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 12px;
+      row-gap: 0;
+      align-items: center;
+    }
+
+    .strip-icon-box {
+      grid-column: 1;
+      grid-row: 1;
+      inline-size: 36px;
+      block-size: 36px;
+      border-radius: var(--radius-control);
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .strip-title {
+      grid-column: 2;
+      grid-row: 1;
+      font-size: 1.0625rem;
+      line-height: 1.25;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .strip-desc {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-block-start: 10px;
+      font-size: 0.875rem;
+      line-height: 1.43;
+      color: var(--text-secondary);
+    }
+
+    .strip-url {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      margin-block-start: 12px;
+    }
+
+    .strip-cta {
+      grid-column: 1 / -1;
+      grid-row: 4;
+      margin-block-start: 14px;
+      inline-size: 100%;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      text-decoration: none;
+      font-family: inherit;
+      font-weight: 600;
+      line-height: 1.2;
+      border-radius: var(--radius-control);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 48px;
+      padding-block: 10px;
+      padding-inline: 16px;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+      -webkit-tap-highlight-color: transparent;
+      text-align: center;
+    }
+
+    .btn:not(:disabled):active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: var(--text-on-dark);
+      border: 1px solid transparent;
+      font-size: 0.9375rem;
+      inline-size: 100%;
+    }
+
+    .btn-primary:not(:disabled):active,
+    .btn-primary.is-loading {
+      background-color: var(--accent-active);
+    }
+
+    .btn-dark {
+      background-color: var(--text-primary);
+      color: var(--text-on-dark);
+      border: 1px solid transparent;
+      font-size: 0.9375rem;
+      inline-size: 100%;
+    }
+
+    .btn-dark:not(:disabled):active {
+      background-color: var(--btn-dark-active);
+    }
+
+    .btn-outline {
+      background-color: var(--surface-light);
+      color: var(--text-primary);
+      border: 1px solid var(--text-primary);
+      min-block-size: 44px;
+      font-size: 0.875rem;
+      padding-inline: 20px;
+    }
+
+    .btn-outline:not(:disabled):active {
+      background-color: var(--btn-outline-active);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-light);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+    }
+
+    .btn-secondary:not(:disabled):active {
+      background-color: var(--surface-stone);
+    }
+
+    .btn-back {
+      min-block-size: 44px;
+      font-size: 0.8125rem;
+      padding-block: 8px;
+      padding-inline: 12px 14px;
+      align-self: flex-start;
+    }
+
+    .back-suffix {
+      display: none;
+    }
+
+    /* View 2: Konfigurasi Mode Kamera */
+    .camera-view {
+      inline-size: 100%;
+      max-inline-size: 600px;
+      margin-inline: auto;
+      margin-block: auto;
+      padding-block: 20px 28px;
+      padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .camera-page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .camera-heading {
+      font-size: clamp(1.625rem, 1.35rem + 0.8vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.012em;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .page-subtitle {
+      font-size: 0.875rem;
+      line-height: 1.43;
+      color: var(--text-secondary);
+    }
+
+    .form-card {
+      container: form-card / inline-size;
+      background-color: var(--surface-light);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-light-card-mobile);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-inline-size: 0;
+    }
+
+    .field-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-primary);
+      align-self: flex-start;
+      padding-block: 2px;
+    }
+
+    .required-mark {
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .text-input {
+      inline-size: 100%;
+      min-block-size: 48px;
+      padding-block: 10px;
+      padding-inline: 14px;
+      background-color: var(--surface-input);
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-control);
+      color: var(--text-primary);
+      font: inherit;
+      font-size: max(1rem, 1em);
+      line-height: 1.35;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .text-input::placeholder,
+    .affix-input::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+
+    .input-affix-wrap {
+      inline-size: 100%;
+      min-block-size: 48px;
+      padding-block: 4px;
+      padding-inline: 14px 4px;
+      background-color: var(--surface-input);
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-control);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .affix-input {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      min-block-size: 44px;
+      margin-block: -4px;
+      padding-block: 4px;
+      padding-inline: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: max(1rem, 1em);
+      line-height: 1.35;
+    }
+
+    @supports selector(:has(*)) {
+      .input-affix-wrap:has(input:focus-visible) {
+        outline: 2px solid var(--text-primary);
+        outline-offset: 2px;
+      }
+
+      .input-affix-wrap input:focus-visible {
+        outline: none;
+      }
+    }
+
+    .unit-chip {
+      flex: none;
+      min-block-size: 38px;
+      padding-inline: 12px;
+      background-color: var(--surface-stone);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-inner);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .text-input.is-invalid,
+    .input-affix-wrap.is-invalid {
+      border-color: var(--accent-primary);
+      background-color: var(--error-bg);
+    }
+
+    .field-helper {
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .field-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--error-text);
+    }
+
+    .field-error svg {
+      flex: none;
+      margin-block-start: 2px;
+    }
+
+    /* Preview Link (Container Query adaptive) */
+    .preview-group {
+      gap: 8px;
+    }
+
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    .preview-url {
+      display: block;
+      inline-size: 100%;
+      min-inline-size: 0;
+      padding-block: 10px;
+      padding-inline: 12px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    .btn-copy {
+      inline-size: 100%;
+      min-block-size: 44px;
+      font-size: 0.875rem;
+      padding-block: 8px;
+      padding-inline: 14px 16px;
+      flex: none;
+    }
+
+    .btn-copy .icon-check {
+      display: none;
+    }
+
+    .btn-copy[data-copied] .icon-copy {
+      display: none;
+    }
+
+    .btn-copy[data-copied] .icon-check {
+      display: inline-block;
+    }
+
+    .btn-copy[data-copied],
+    .btn-copy[data-failed] {
+      border-color: var(--text-primary);
+    }
+
+    .btn-copy[data-copied] .copy-label-default,
+    .btn-copy[data-failed] .copy-label-default {
+      display: none;
+    }
+
+    .copy-label-feedback {
+      display: none;
+    }
+
+    .btn-copy[data-copied] .copy-label-feedback,
+    .btn-copy[data-failed] .copy-label-feedback {
+      display: inline;
+    }
+
+    /* Submit button & loading spinner */
+    .btn-submit {
+      gap: 10px;
+      padding-inline: 16px 18px;
+    }
+
+    .btn-spinner {
+      display: none;
+      inline-size: 16px;
+      block-size: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-block-start-color: #FFFFFF;
+      animation: spin 700ms linear infinite;
+    }
+
+    .btn-submit.is-loading .icon-camera-action {
+      display: none;
+    }
+
+    .btn-submit.is-loading .btn-spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @container form-card (inline-size >= 440px) {
+      .preview-wrap {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-control);
+        padding-block: 4px;
+        padding-inline: 14px 4px;
+        min-block-size: 48px;
+      }
+
+      .preview-url {
+        flex: 1 1 auto;
+        padding-block: 4px;
+        padding-inline: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+
+      .btn-copy {
+        inline-size: auto;
+        min-block-size: 38px;
+        border-radius: var(--radius-inner);
+        font-size: 0.8125rem;
+        gap: 6px;
+        padding-block: 6px;
+        padding-inline: 10px 12px;
+      }
+
+      .copy-suffix {
+        display: none;
+      }
+    }
+
+    /* QR Code Modal Dialog */
+    dialog.qr-dialog {
+      inline-size: min(400px, calc(100% - 32px));
+      max-inline-size: 400px;
+      max-block-size: calc(100dvh - 32px);
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      background-color: var(--surface-light);
+      color: var(--text-primary);
+      box-shadow: 0 18px 42px rgba(23, 23, 21, 0.22);
+    }
+
+    dialog.qr-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.qr-dialog::backdrop {
+      background-color: rgba(23, 23, 21, 0.48);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .qr-dialog-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .qr-dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .qr-dialog-title {
+      font-size: 1.25rem;
+      line-height: 1.25;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn-icon-close {
+      inline-size: 44px;
+      block-size: 44px;
+      min-inline-size: 44px;
+      min-block-size: 44px;
+      padding: 0;
+      border-radius: var(--radius-control);
+      background-color: var(--surface-light);
+      color: var(--text-primary);
+      border: 1px solid var(--border-input);
+      flex: none;
+    }
+
+    .btn-icon-close:not(:disabled):active {
+      background-color: var(--surface-stone);
+    }
+
+    .qr-dialog-desc {
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .qr-code-frame {
+      align-self: center;
+      inline-size: min(252px, 100%);
+      aspect-ratio: 1;
+      padding: 16px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-strip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-code-box {
+      inline-size: 100%;
+      block-size: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-code-box img,
+    .qr-code-box canvas {
+      max-inline-size: 100%;
+      max-block-size: 100%;
+      block-size: auto;
+      display: block;
+    }
+
+    .qr-error-msg {
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--error-text);
+      text-align: center;
+    }
+
+    .qr-url-group {
+      container: qr-url-box / inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    @container qr-url-box (inline-size >= 290px) {
+      .qr-preview-wrap {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background-color: var(--bg-canvas);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-control);
+        padding-block: 4px;
+        padding-inline: 12px 4px;
+        min-block-size: 48px;
+      }
+
+      .qr-preview-wrap .preview-url {
+        flex: 1 1 auto;
+        padding-block: 4px;
+        padding-inline: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+
+      .qr-preview-wrap .btn-copy {
+        inline-size: auto;
+        min-block-size: 38px;
+        border-radius: var(--radius-inner);
+        font-size: 0.8125rem;
+        gap: 6px;
+        padding-block: 6px;
+        padding-inline: 10px 12px;
+      }
+
+      .qr-preview-wrap .copy-suffix {
+        display: none;
+      }
+    }
+
+    .btn-full {
+      inline-size: 100%;
+    }
+
+    /* Footer */
+    .site-footer {
+      inline-size: 100%;
+      min-block-size: 37px;
+      background-color: var(--bg-canvas);
+      border-block-start: 1px solid var(--border-subtle);
+      padding-block: 10px max(10px, env(safe-area-inset-bottom, 0px));
+      padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+    }
+
+    /* Touch device adjustments */
+    @media (pointer: coarse) {
+      .btn-back,
+      .btn-copy,
+      .qr-preview-wrap .btn-copy {
+        min-block-size: 44px;
+      }
+
+      .text-input,
+      .input-affix-wrap {
+        min-block-size: 48px;
+      }
+    }
+
+    /* Hover states strictly on hover-capable pointers */
+    @media (hover: hover) {
+      .brand-link:hover {
+        color: var(--accent-primary);
+      }
+
+      .btn-primary:not(:disabled):hover {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-dark:not(:disabled):hover {
+        background-color: var(--btn-dark-hover);
+      }
+
+      .btn-outline:not(:disabled):hover {
+        background-color: var(--btn-outline-hover);
+      }
+
+      .btn-secondary:not(:disabled):hover,
+      .btn-icon-close:not(:disabled):hover {
+        background-color: var(--surface-stone);
+        border-color: var(--text-primary);
+      }
+
+      .text-input:not(.is-invalid):hover,
+      .input-affix-wrap:not(.is-invalid):hover {
+        border-color: var(--text-secondary);
+      }
+    }
+
+    /* Medium width refinement (tablets / small viewports) */
+    @media (min-width: 540px) {
+      .breadcrumb-sep,
+      .breadcrumb-current {
+        display: inline;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .server-proto {
+        display: inline;
+      }
+
+      .role-prefix {
+        display: inline;
+      }
+
+      .back-suffix {
+        display: inline;
+      }
+
+      .btn-back {
+        min-block-size: 36px;
+      }
+
+      .camera-view {
+        padding-block: 24px;
+        padding-inline: 20px;
+        gap: 16px;
+      }
+
+      .camera-page-header {
+        gap: 8px;
+      }
+
+      .page-subtitle {
+        font-size: 0.9375rem;
+      }
+
+      .form-card {
+        padding: 28px;
+        gap: 20px;
+        box-shadow: var(--shadow-light-card);
+      }
+
+      .qr-dialog-body {
+        padding: 24px;
+      }
+
+      .field-group {
+        gap: 8px;
+      }
+
+      .text-input,
+      .input-affix-wrap {
+        min-block-size: 46px;
+      }
+
+      .unit-chip {
+        min-block-size: 36px;
+      }
+
+      .btn-submit {
+        padding-inline: 18px 20px;
+      }
+    }
+
+    @media (pointer: coarse) and (min-width: 640px) {
+      .btn-back {
+        min-block-size: 44px;
+      }
+
+      .btn-copy {
+        min-block-size: 44px;
+      }
+    }
+
+    /* Multi-column desktop / landscape tablet transition */
+    @media (min-width: 768px) {
+      .top-bar {
+        min-block-size: 72px;
+        padding-block: max(20px, env(safe-area-inset-top, 0px)) 20px;
+        padding-inline: clamp(32px, 5.55vw, 80px);
+      }
+
+      .brand-wordmark,
+      .brand-link {
+        font-size: 1.125rem;
+      }
+
+      .launcher-view {
+        max-inline-size: 1120px;
+        padding-block: 48px;
+        padding-inline: clamp(32px, 5.55vw, 80px);
+        gap: 36px;
+      }
+
+      .mode-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+
+      .mode-card {
+        min-block-size: 316px;
+        padding: 32px;
+        gap: 24px;
+      }
+
+      .card-camera {
+        box-shadow: var(--shadow-dark-card);
+      }
+
+      .card-director {
+        box-shadow: var(--shadow-light-card);
+      }
+
+      .icon-frame {
+        inline-size: 44px;
+        block-size: 44px;
+      }
+
+      .role-label {
+        font-size: 0.8125rem;
+      }
+
+      .card-text-group {
+        gap: 8px;
+      }
+
+      .card-desc {
+        font-size: 0.9375rem;
+        line-height: 1.47;
+      }
+
+      .target-url {
+        font-size: 0.75rem;
+      }
+
+      .template-strip {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-rows: auto auto auto;
+        column-gap: 16px;
+        row-gap: 4px;
+        padding-block: 22px;
+        padding-inline: 28px;
+      }
+
+      .strip-icon-box {
+        grid-column: 1;
+        grid-row: 1 / 4;
+        inline-size: 40px;
+        block-size: 40px;
+        align-self: center;
+      }
+
+      .strip-title {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 1.125rem;
+        line-height: 1.22;
+      }
+
+      .strip-desc {
+        grid-column: 2;
+        grid-row: 2;
+        margin-block-start: 0;
+      }
+
+      .strip-url {
+        grid-column: 2;
+        grid-row: 3;
+        margin-block-start: 0;
+      }
+
+      .strip-cta {
+        grid-column: 3;
+        grid-row: 1 / 4;
+        align-self: center;
+        margin-block-start: 0;
+        margin-inline-start: 8px;
+        inline-size: auto;
+      }
+
+      .site-footer {
+        min-block-size: 56px;
+        padding-block: 16px max(16px, env(safe-area-inset-bottom, 0px));
+        padding-inline: clamp(32px, 5.55vw, 80px);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .launcher-view {
+        padding-inline: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div id="brandLauncher">
+      <span class="brand-wordmark">VDO.Ninja</span>
+    </div>
+
+    <nav id="brandKamera" class="brand-breadcrumb" aria-label="Breadcrumb" hidden>
+      <button type="button" id="breadcrumbHomeBtn" class="brand-link">VDO.Ninja</button>
+      <span class="breadcrumb-sep" aria-hidden="true">/</span>
+      <span class="breadcrumb-current" aria-current="page">Mode Kamera</span>
+    </nav>
+
+    <span id="serverOriginTag" class="server-tag" hidden><span class="server-proto"></span><span class="server-host"></span></span>
+  </header>
+
+  <main id="mainContent" class="main-shell">
+    <!-- Tampilan 1: Pilihan Mode -->
+    <section id="view-launcher" class="launcher-view" aria-labelledby="launcher-heading">
+      <div class="launcher-header-row">
+        <h1 id="launcher-heading" class="launcher-heading" tabindex="-1">Pilih Mode</h1>
+        <button type="button" id="openQrModalBtn" class="btn btn-secondary btn-qr" command="show-modal" commandfor="qrDialog">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="5" height="5" rx="0.8" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="9.5" y="1.5" width="5" height="5" rx="0.8" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="1.5" y="9.5" width="5" height="5" rx="0.8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M9.5 9.5H11.5V11.5H9.5V9.5ZM13 9.5H14.5V11H13V9.5ZM11.5 11.5H13V13H11.5V11.5ZM9.5 13H11.5V14.5H9.5V13ZM13 12.5H14.5V14.5H13V12.5Z" fill="currentColor"/>
+          </svg>
+          <span>QR Code</span>
+        </button>
+      </div>
+
+      <div class="mode-grid">
+        <article class="mode-card card-camera" aria-labelledby="camera-card-title">
+          <div class="card-top">
+            <div class="card-meta-row">
+              <span class="icon-frame icon-frame-dark" aria-hidden="true">
+                <svg width="24" height="20" viewBox="-1.5 -1.5 27 23" fill="none" aria-hidden="true">
+                  <path d="M0 3.75C0 1.625 1.418 0 3.273 0L14.182 0C16.036 0 17.455 1.625 17.455 3.75L17.455 16.25C17.455 18.375 16.036 20 14.182 20L3.273 20C1.418 20 0 18.375 0 16.25L0 3.75ZM19.636 5.625L24 2.5L24 17.5L19.636 14.375L19.636 5.625Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="role-label"><span class="role-prefix">Perangkat / </span>HP &amp; Kamera</span>
+            </div>
+            <div class="card-text-group">
+              <h2 id="camera-card-title" class="card-title">Mode Kamera</h2>
+              <p class="card-desc">Kirim feed kamera dan mikrofon dari perangkat ini langsung ke ruang siaran.</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <p class="target-url" id="cameraTargetUrl">Target: /#kamera</p>
+            <a href="#kamera" id="openCameraModeBtn" class="btn btn-primary">Buka Mode Kamera</a>
+          </div>
+        </article>
+
+        <article class="mode-card card-director" aria-labelledby="director-card-title">
+          <div class="card-top">
+            <div class="card-meta-row">
+              <span class="icon-frame icon-frame-light" aria-hidden="true">
+                <svg width="18" height="18" viewBox="-1.5 -1.5 21 21" fill="none" aria-hidden="true">
+                  <path d="M0 0H7.579V7.579H0V0ZM10.421 0H18V7.579H10.421V0ZM0 10.421H7.579V18H0V10.421ZM10.421 10.421H18V18H10.421V10.421Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="role-label">Operator <span class="role-prefix">/ PC </span>Ruang Kontrol</span>
+            </div>
+            <div class="card-text-group">
+              <h2 id="director-card-title" class="card-title">Mode Director</h2>
+              <p class="card-desc">Pantau semua kamera masuk, atur audio, dan kelola scene ruang siaran.</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <p class="target-url" id="directorTargetUrl">Target: /?director</p>
+            <a href="/?director" id="openDirectorModeBtn" class="btn btn-dark">Buka Mode Director</a>
+          </div>
+        </article>
+      </div>
+
+      <section class="template-strip" aria-labelledby="template-heading">
+        <span class="strip-icon-box" aria-hidden="true">
+          <svg width="18" height="16" viewBox="-1.5 -1.5 21 19" fill="none" aria-hidden="true">
+            <path d="M0 2.667H18M0 8H18M0 13.333H18M4.5 0V5.333M13.5 5.333V10.667M6.75 10.667V16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <h2 id="template-heading" class="strip-title">Template VDO.Ninja</h2>
+        <p class="strip-desc">Buka tampilan bawaan VDO.Ninja dengan seluruh pengaturan dan parameter lengkap.</p>
+        <p class="target-url strip-url" id="templateTargetUrl">Target: /index.html</p>
+        <a href="/index.html" id="openTemplateBtn" class="btn btn-outline strip-cta">Buka Template</a>
+      </section>
+    </section>
+
+    <!-- Tampilan 2: Konfigurasi Mode Kamera -->
+    <section id="view-kamera" class="camera-view" aria-labelledby="kamera-heading" hidden>
+      <button type="button" id="backToModesBtn" class="btn btn-secondary btn-back">
+        <svg width="14" height="13" viewBox="-1.5 -1.5 16 15" fill="none" aria-hidden="true">
+          <path d="M5.909 0L0 6L5.909 12M0 6H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Kembali<span class="back-suffix"> ke Pilihan Mode</span></span>
+      </button>
+
+      <div class="camera-page-header">
+        <h1 id="kamera-heading" class="camera-heading" tabindex="-1">Konfigurasi Mode Kamera</h1>
+        <p class="page-subtitle">Isi nama room, nama kamera, dan bitrate video sebelum masuk ke kamera.</p>
+      </div>
+
+      <form id="cameraConfigForm" class="form-card" action="/" method="GET" aria-labelledby="kamera-heading" novalidate>
+        <div class="field-group">
+          <label for="roomInput" class="field-label">Nama Room <span class="required-mark" aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="roomInput"
+            name="room"
+            class="text-input"
+            placeholder="Contoh: studio-utama"
+            required
+            pattern=".*\S.*"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            aria-invalid="false"
+            data-error="roomError"
+          >
+          <div id="roomError" class="field-error" hidden>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8 4.8V8.4M8 11.1H8.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Nama room wajib diisi, misalnya studio-utama.</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="cameraInput" class="field-label">Nama Kamera</label>
+          <input
+            type="text"
+            id="cameraInput"
+            name="push"
+            class="text-input"
+            placeholder="Contoh: kamera1"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            aria-invalid="false"
+          >
+        </div>
+
+        <div class="field-group">
+          <label for="bitrateInput" class="field-label">Bitrate Video (kbps)</label>
+          <div class="input-affix-wrap" id="bitrateWrap">
+            <input
+              type="text"
+              id="bitrateInput"
+              name="bitrate"
+              class="affix-input"
+              inputmode="numeric"
+              pattern="[1-9][0-9]*"
+              placeholder="Contoh: 4000"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="go"
+              aria-describedby="bitrateHelper"
+              aria-invalid="false"
+              data-error="bitrateError"
+            >
+            <span class="unit-chip" aria-hidden="true">kbps</span>
+          </div>
+          <p id="bitrateHelper" class="field-helper">Masukkan angka bitrate sesuai kebutuhan. Kosongkan untuk memakai setelan standar.</p>
+          <div id="bitrateError" class="field-error" hidden>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8 4.8V8.4M8 11.1H8.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span>Bitrate harus berupa angka positif lebih dari 0, misalnya 4000.</span>
+          </div>
+        </div>
+
+        <div class="field-group preview-group">
+          <span id="previewLinkLabel" class="field-label">Preview Link</span>
+          <div class="preview-wrap" aria-labelledby="previewLinkLabel">
+            <code id="previewUrlText" class="preview-url"></code>
+            <button type="button" id="copyLinkBtn" class="btn btn-secondary btn-copy" command="--copy" commandfor="previewUrlText" data-status-id="copyStatus">
+              <svg class="icon-copy" width="13" height="13" viewBox="-1.5 -1.5 15 15" fill="none" aria-hidden="true">
+                <path d="M0 8.4V0H8.4M3.6 3.6H12V12H3.6V3.6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <svg class="icon-check" width="13" height="13" viewBox="-1.5 -1.5 15 15" fill="none" aria-hidden="true">
+                <path d="M1 6.5L4.5 10L11 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="copy-label-default">Salin<span class="copy-suffix"> Link</span></span>
+              <span class="copy-label-feedback"></span>
+            </button>
+          </div>
+          <span id="copyStatus" class="visually-hidden" role="status"></span>
+        </div>
+
+        <button type="submit" id="startCameraBtn" class="btn btn-primary btn-submit">
+          <svg class="icon-camera-action" width="18" height="14" viewBox="-1.5 -1.5 21 17" fill="none" aria-hidden="true">
+            <path d="M0 2.333C0 1.05 0.953 0 2.118 0H10.588C11.753 0 12.706 1.05 12.706 2.333V11.667C12.706 12.95 11.753 14 10.588 14H2.118C0.953 14 0 12.95 0 11.667V2.333ZM13.765 4.083L18 1.75V12.25L13.765 9.917V4.083Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="submit-label">Mulai Kamera</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="Footer"></footer>
+
+  <dialog id="qrDialog" class="qr-dialog" closedby="any" aria-labelledby="qrDialogTitle">
+    <div class="qr-dialog-body">
+      <div class="qr-dialog-head">
+        <h2 id="qrDialogTitle" class="qr-dialog-title">Scan QR Code</h2>
+        <form method="dialog">
+          <button type="submit" id="closeQrIconBtn" class="btn btn-icon-close" aria-label="Tutup dialog QR Code">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+      <p class="qr-dialog-desc">Scan kode QR di bawah ini dari HP atau perangkat lain untuk langsung membuka halaman Pilih Mode.</p>
+      <div class="qr-code-frame">
+        <div id="qrCodeBox" class="qr-code-box"></div>
+      </div>
+      <div class="qr-url-group">
+        <div class="preview-wrap qr-preview-wrap">
+          <code id="qrTargetUrl" class="preview-url"></code>
+          <button type="button" id="copyQrUrlBtn" class="btn btn-secondary btn-copy" command="--copy" commandfor="qrTargetUrl" data-status-id="qrCopyStatus">
+            <svg class="icon-copy" width="13" height="13" viewBox="-1.5 -1.5 15 15" fill="none" aria-hidden="true">
+              <path d="M0 8.4V0H8.4M3.6 3.6H12V12H3.6V3.6Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="icon-check" width="13" height="13" viewBox="-1.5 -1.5 15 15" fill="none" aria-hidden="true">
+              <path d="M1 6.5L4.5 10L11 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="copy-label-default">Salin<span class="copy-suffix"> Link</span></span>
+            <span class="copy-label-feedback"></span>
+          </button>
+        </div>
+        <span id="qrCopyStatus" class="visually-hidden" role="status"></span>
+      </div>
+      <form method="dialog">
+        <button type="submit" id="closeQrDialogBtn" class="btn btn-dark btn-full" autofocus>Tutup</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="liveAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var origin = window.location.origin;
+      var protocolPrefix = window.location.protocol ? window.location.protocol + '//' : '';
+      var hostText = window.location.host || '';
+      var launcherShareUrl = origin + '/';
+
+      var brandLauncher = document.getElementById('brandLauncher');
+      var brandKamera = document.getElementById('brandKamera');
+      var breadcrumbHomeBtn = document.getElementById('breadcrumbHomeBtn');
+      var serverOriginTag = document.getElementById('serverOriginTag');
+
+      var viewLauncher = document.getElementById('view-launcher');
+      var viewKamera = document.getElementById('view-kamera');
+      var launcherHeading = document.getElementById('launcher-heading');
+      var kameraHeading = document.getElementById('kamera-heading');
+      var openQrModalBtn = document.getElementById('openQrModalBtn');
+      var qrDialog = document.getElementById('qrDialog');
+      var qrCodeBox = document.getElementById('qrCodeBox');
+      var qrTargetUrl = document.getElementById('qrTargetUrl');
+
+      var cameraTargetUrl = document.getElementById('cameraTargetUrl');
+      var directorTargetUrl = document.getElementById('directorTargetUrl');
+      var templateTargetUrl = document.getElementById('templateTargetUrl');
+      var backToModesBtn = document.getElementById('backToModesBtn');
+
+      var cameraConfigForm = document.getElementById('cameraConfigForm');
+      var roomInput = document.getElementById('roomInput');
+      var cameraInput = document.getElementById('cameraInput');
+      var bitrateInput = document.getElementById('bitrateInput');
+      var bitrateWrap = document.getElementById('bitrateWrap');
+      var previewUrlText = document.getElementById('previewUrlText');
+      var copyLinkBtn = document.getElementById('copyLinkBtn');
+      var copyStatus = document.getElementById('copyStatus');
+      var startCameraBtn = document.getElementById('startCameraBtn');
+      var submitLabel = startCameraBtn.querySelector('.submit-label');
+      var liveAnnouncer = document.getElementById('liveAnnouncer');
+
+      function populateDynamicTargets() {
+        cameraTargetUrl.textContent = 'Target: ' + origin + '/#kamera';
+        directorTargetUrl.textContent = 'Target: ' + origin + '/?director';
+        templateTargetUrl.textContent = 'Target: ' + origin + '/index.html';
+        qrTargetUrl.textContent = launcherShareUrl;
+
+        var protoEl = serverOriginTag.querySelector('.server-proto');
+        var hostEl = serverOriginTag.querySelector('.server-host');
+        if (protoEl) protoEl.textContent = protocolPrefix;
+        if (hostEl) hostEl.textContent = hostText;
+      }
+
+      var qrRendered = false;
+      function renderQrCode() {
+        if (qrRendered) return;
+        qrCodeBox.textContent = '';
+        if (typeof window.QRCode !== 'function') {
+          var errText = document.createElement('p');
+          errText.className = 'qr-error-msg';
+          errText.textContent = 'Generator QR Code tidak tersedia. Gunakan link di bawah ini.';
+          qrCodeBox.appendChild(errText);
+          return;
+        }
+        new window.QRCode(qrCodeBox, {
+          text: launcherShareUrl,
+          width: 220,
+          height: 220,
+          colorDark: '#171715',
+          colorLight: '#FFFFFF',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+        var qrImg = qrCodeBox.querySelector('img');
+        if (qrImg) {
+          qrImg.alt = 'Kode QR menuju ' + launcherShareUrl;
+          qrImg.width = 220;
+          qrImg.height = 220;
+        }
+        qrRendered = true;
+      }
+
+      function getRouteFromLocation() {
+        return window.location.hash.toLowerCase() === '#kamera' ? 'kamera' : 'launcher';
+      }
+
+      function renderView(view, options) {
+        var opts = options || {};
+        var isKamera = view === 'kamera';
+
+        if (isKamera && qrDialog && qrDialog.open && typeof qrDialog.close === 'function') {
+          qrDialog.close();
+        }
+
+        viewLauncher.hidden = isKamera;
+        viewKamera.hidden = !isKamera;
+        brandLauncher.hidden = isKamera;
+        brandKamera.hidden = !isKamera;
+        serverOriginTag.hidden = !isKamera;
+
+        document.title = isKamera
+          ? 'Konfigurasi Mode Kamera | VDO.Ninja'
+          : 'Pilih Mode | VDO.Ninja';
+
+        if (opts.moveFocus) {
+          var targetHeading = isKamera ? kameraHeading : launcherHeading;
+          if (targetHeading && typeof targetHeading.focus === 'function') {
+            targetHeading.focus({ preventScroll: false });
+          }
+        }
+      }
+
+      function goToLauncher() {
+        if (window.location.hash) {
+          history.pushState({ view: 'launcher' }, '', window.location.pathname + window.location.search);
+        }
+        renderView('launcher', { moveFocus: true });
+      }
+
+      function resetSubmitState() {
+        startCameraBtn.disabled = false;
+        startCameraBtn.classList.remove('is-loading');
+        startCameraBtn.setAttribute('aria-busy', 'false');
+        submitLabel.textContent = 'Mulai Kamera';
+      }
+
+      function setLoadingState() {
+        startCameraBtn.disabled = true;
+        startCameraBtn.classList.add('is-loading');
+        startCameraBtn.setAttribute('aria-busy', 'true');
+        submitLabel.textContent = 'Membuka Kamera...';
+      }
+
+      function isPositiveBitrate(val) {
+        return /^[1-9]\d*$/.test(val);
+      }
+
+      function buildCameraTargetUrl() {
+        var room = roomInput.value.trim();
+        var camera = cameraInput.value.trim();
+        var bitrate = bitrateInput.value.trim();
+
+        if (!room && !camera && !bitrate) {
+          return origin + '/?room=studio-utama&push=kamera1&bitrate=4000';
+        }
+
+        var params = new URLSearchParams();
+        if (room) params.set('room', room);
+        if (camera) params.set('push', camera);
+        if (bitrate && isPositiveBitrate(bitrate)) params.set('bitrate', bitrate);
+
+        var qs = params.toString();
+        return qs ? origin + '/?' + qs : origin + '/';
+      }
+
+      function updatePreview() {
+        previewUrlText.textContent = buildCameraTargetUrl();
+      }
+
+      // Validation & accessible error synchronization
+      var interacted = new WeakSet();
+      var flagged = new WeakSet();
+      var announced = new WeakSet();
+      var announceTimer = null;
+      var announcedField = null;
+
+      function linkError(el, shown) {
+        var errorId = el.dataset.error;
+        if (!errorId) return;
+        var ids = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter(function (id) {
+            return id && id !== errorId;
+          });
+        if (shown) ids.push(errorId);
+        if (ids.length) {
+          el.setAttribute('aria-describedby', ids.join(' '));
+        } else {
+          el.removeAttribute('aria-describedby');
+        }
+      }
+
+      function getFieldLabelText(el) {
+        var label = el.labels && el.labels[0];
+        if (!label) return '';
+        var copy = label.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach(function (n) {
+          n.remove();
+        });
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      }
+
+      function announceError(el) {
+        var errorEl = el.dataset.error ? document.getElementById(el.dataset.error) : null;
+        if (!errorEl) return;
+        var labelText = getFieldLabelText(el);
+        var message = errorEl.textContent.replace(/\s+/g, ' ').trim();
+        var fullText = labelText ? labelText + ': ' + message : message;
+
+        clearTimeout(announceTimer);
+        liveAnnouncer.textContent = '';
+        announcedField = el;
+        announceTimer = setTimeout(function () {
+          liveAnnouncer.textContent = fullText;
+        }, 500);
+      }
+
+      function checkFieldValidity(input) {
+        var val = input.value.trim();
+        if (input === roomInput) {
+          var roomValid = val.length > 0;
+          input.setCustomValidity(roomValid ? '' : 'Nama room wajib diisi, misalnya studio-utama.');
+          return roomValid;
+        }
+        if (input === bitrateInput) {
+          var bitrateValid = val === '' || isPositiveBitrate(val);
+          input.setCustomValidity(bitrateValid ? '' : 'Bitrate harus berupa angka positif lebih dari 0, misalnya 4000.');
+          return bitrateValid;
+        }
+        return true;
+      }
+
+      function setVisualInvalid(input, invalid) {
+        input.classList.toggle('is-invalid', invalid);
+        if (input === bitrateInput) {
+          bitrateWrap.classList.toggle('is-invalid', invalid);
+        }
+        var errorEl = input.dataset.error ? document.getElementById(input.dataset.error) : null;
+        if (errorEl) {
+          errorEl.hidden = !invalid;
+        }
+      }
+
+      function validateField(input, options) {
+        var opts = options || {};
+        var valid = checkFieldValidity(input);
+
+        if (!valid) {
+          if (opts.showIfInvalid || flagged.has(input)) {
+            setVisualInvalid(input, true);
+            input.setAttribute('aria-invalid', 'true');
+            linkError(input, true);
+            flagged.add(input);
+
+            if (opts.announce && !announced.has(input)) {
+              announceError(input);
+              announced.add(input);
+            }
+          }
+          return false;
+        }
+
+        setVisualInvalid(input, false);
+        input.setAttribute('aria-invalid', 'false');
+        linkError(input, false);
+        flagged.delete(input);
+        announced.delete(input);
+
+        if (announcedField === input) {
+          clearTimeout(announceTimer);
+          liveAnnouncer.textContent = '';
+          announcedField = null;
+        }
+        return true;
+      }
+
+      // Copy button behavior (shared native/fallback path, single event path)
+      var copyTimers = new WeakMap();
+      var lastCopyStatus = '';
+
+      function legacyCopy(text) {
+        var field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+        }
+      }
+
+      function reportCopy(button, ok) {
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+
+        var statusEl = button.dataset.statusId
+          ? document.getElementById(button.dataset.statusId)
+          : copyStatus;
+
+        var feedbackSpan = button.querySelector('.copy-label-feedback');
+        if (feedbackSpan) {
+          feedbackSpan.textContent = ok ? 'Tersalin' : 'Gagal salin';
+        }
+
+        var statusMsg = ok ? 'Link tersalin ke clipboard' : 'Gagal menyalin link';
+        if (statusMsg === lastCopyStatus) {
+          statusMsg += '\u00A0';
+        }
+        lastCopyStatus = statusMsg;
+
+        if (statusEl) statusEl.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(function () {
+          if (statusEl) statusEl.textContent = statusMsg;
+        });
+
+        copyTimers.set(button, setTimeout(function () {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (feedbackSpan) {
+            feedbackSpan.textContent = '';
+          }
+          if (statusEl) statusEl.textContent = '';
+        }, 1800));
+      }
+
+      async function copyPreview(button, target) {
+        var text = target ? target.textContent.trim() : '';
+        if (!text) return;
+
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+          } else if (!legacyCopy(text)) {
+            throw new Error('Clipboard API unavailable');
+          }
+          reportCopy(button, true);
+        } catch (err) {
+          try {
+            if (legacyCopy(text)) {
+              reportCopy(button, true);
+              return;
+            }
+          } catch (fallbackErr) {
+            // Fall through to reportCopy(button, false)
+          }
+          reportCopy(button, false);
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', function (event) {
+          if (event.command === '--copy' && event.source && event.target) {
+            copyPreview(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', function (event) {
+          var button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          var targetId = button.getAttribute('commandfor');
+          var target = targetId ? document.getElementById(targetId) : null;
+          if (target) {
+            copyPreview(button, target);
+          }
+        });
+      }
+
+      // QR modal opening (progressive enhancement fallback) & light-dismiss fallback
+      if (!('commandForElement' in HTMLButtonElement.prototype)) {
+        openQrModalBtn.addEventListener('click', function () {
+          renderQrCode();
+          if (typeof qrDialog.showModal === 'function') {
+            if (!qrDialog.open) qrDialog.showModal();
+          } else {
+            qrDialog.setAttribute('open', '');
+          }
+        });
+      } else {
+        openQrModalBtn.addEventListener('click', renderQrCode);
+      }
+
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        var isOutsideDialog = function (event, dialog) {
+          var rect = dialog.getBoundingClientRect();
+          return (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+          );
+        };
+        var pressedOutsideQr = false;
+        qrDialog.addEventListener('pointerdown', function (event) {
+          pressedOutsideQr = isOutsideDialog(event, qrDialog);
+        });
+        qrDialog.addEventListener('pointerup', function (event) {
+          if (pressedOutsideQr && isOutsideDialog(event, qrDialog)) {
+            qrDialog.close();
+          }
+          pressedOutsideQr = false;
+        });
+      }
+
+      // Wire events
+      backToModesBtn.addEventListener('click', goToLauncher);
+      breadcrumbHomeBtn.addEventListener('click', goToLauncher);
+
+      window.addEventListener('hashchange', function () {
+        renderView(getRouteFromLocation(), { moveFocus: true });
+      });
+
+      window.addEventListener('popstate', function () {
+        renderView(getRouteFromLocation(), { moveFocus: false });
+      });
+
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          resetSubmitState();
+        }
+      });
+
+      [roomInput, cameraInput, bitrateInput].forEach(function (input) {
+        input.addEventListener('input', function () {
+          interacted.add(input);
+          if (flagged.has(input)) {
+            validateField(input, { showIfInvalid: true, announce: false });
+          }
+          updatePreview();
+        });
+      });
+
+      [roomInput, bitrateInput].forEach(function (input) {
+        input.addEventListener('blur', function () {
+          if (interacted.has(input)) {
+            validateField(input, { showIfInvalid: true, announce: true });
+          }
+        });
+      });
+
+      cameraConfigForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        var roomOk = validateField(roomInput, { showIfInvalid: true, announce: false });
+        var bitrateOk = validateField(bitrateInput, { showIfInvalid: true, announce: false });
+
+        if (!roomOk || !bitrateOk) {
+          var firstInvalid = !roomOk ? roomInput : bitrateInput;
+          firstInvalid.focus();
+          return;
+        }
+
+        var targetUrl = buildCameraTargetUrl();
+        setLoadingState();
+        window.location.assign(targetUrl);
+      });
+
+      // Initialize state
+      populateDynamicTargets();
+      resetSubmitState();
+      updatePreview();
+      renderView(getRouteFromLocation(), { moveFocus: false });
+      if (typeof window.QRCode === 'function') {
+        renderQrCode();
+      } else {
+        window.addEventListener('DOMContentLoaded', renderQrCode, { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>

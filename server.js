@@ -318,6 +318,16 @@ setInterval(() => {
   });
 }, 30000);
 
+app.get('/', (req, res, next) => {
+  if (Object.keys(req.query).length === 0) {
+    const launcherPath = path.join(webRoot, 'launcher.html');
+    if (fs.existsSync(launcherPath)) {
+      return res.sendFile(launcherPath);
+    }
+  }
+  next();
+});
+
 app.use('/', express.static(webRoot));
 
 server.on('error', (error) => {
