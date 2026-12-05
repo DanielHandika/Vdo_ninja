@@ -156,3 +156,21 @@ Proyek ini tidak akan ada tanpa karya luar biasa dari para pengembang aslinya. T
 
 - **[VDO.Ninja](https://github.com/steveseguin/vdo.ninja)** oleh **Steve Seguin** & para kontributor — atas aplikasi video/audio *low-latency* berbasis browser yang gratis, open-source, dan sangat bermanfaat bagi kreator maupun komunitas.
 - **[offline_deployment](https://github.com/steveseguin/offline_deployment)** oleh **Steve Seguin** — atas fondasi server lokal, konfigurasi halaman offline, dan panduan teknis yang menjadi dasar utama repository ini sehingga bisa dikembangkan lebih lanjut agar praktis dijalankan di Windows.
+
+---
+
+## Lisensi & Atribusi
+
+- **Lisensi Repository Utama (`AGPL-3.0-only`):**  
+  Secara keseluruhan, repository ini dilisensikan di bawah **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** — lihat teks lengkapnya di [LICENSE](LICENSE). Lisensi ini mengikuti kode upstream **[VDO.Ninja](https://github.com/steveseguin/vdo.ninja)** (`Copyright (c) 2020-2026 Steve Seguin`, lihat [site/LICENCE.md](site/LICENCE.md)) dan **[`steveseguin/websocket_server`](https://github.com/steveseguin/websocket_server)** yang digunakan di [server.js](server.js).
+
+- **Catatan Modifikasi (AGPL-3.0 §5(a)):**  
+  Repository ini dimodifikasi pada tahun **2026** oleh **Daniel Handika** berdasarkan [`steveseguin/offline_deployment`](https://github.com/steveseguin/offline_deployment) dan [`steveseguin/vdo.ninja`](https://github.com/steveseguin/vdo.ninja), meliputi penambahan pemeriksaan & instalasi dependensi npm otomatis serta rute `launcher.html` di [server.js](server.js), skrip otomasi Windows, antarmuka launcher lokal, dan dokumentasi berbahasa Indonesia.
+
+- **Izin Tambahan Lisensi MIT untuk 3 File Orisinal:**  
+  Tiga file orisinal yang ditulis sendiri oleh **Daniel Handika** (`Copyright (c) 2026 Daniel Handika`) berikut ini secara terpisah juga diberikan di bawah **[Lisensi MIT](docs/LICENSE-MIT)**:
+  - [`MULAI-SERVER.bat`](MULAI-SERVER.bat)
+  - [`BUAT-SERTIFIKAT.bat`](BUAT-SERTIFIKAT.bat)
+  - [`site/launcher.html`](site/launcher.html)
+
+  *Catatan:* Izin **MIT** ini berlaku **hanya** untuk ketiga file orisinal tersebut dan tidak mengubah lisensi kode VDO.Ninja di folder `site/`, [server.js](server.js), maupun komponen pihak ketiga di dalam `site/thirdparty/` (yang masing-masing tetap tunduk pada lisensinya sendiri).
