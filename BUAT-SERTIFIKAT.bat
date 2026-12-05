@@ -1,4 +1,8 @@
 @echo off
+rem Copyright (c) 2026 Daniel Handika
+rem SPDX-License-Identifier: MIT
+rem Licensed under the MIT License (see docs/LICENSE-MIT).
+rem Note: When distributed as part of this repository, the combined work is governed by GNU AGPL-3.0-only (see LICENSE).
 setlocal
 set "BASE_DIR=%~dp0"
 set "CERT_DIR=%BASE_DIR%certs"

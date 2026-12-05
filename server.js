@@ -8,6 +8,11 @@ https://github.com/steveseguin/websocket_server/blob/92d9bce4f8c798b520cfd2781d6
 Local adaptations: HTTPS-only website hosting, built-in UUID generation,
 input/sender validation and the existing WebSocket keepalive.
 Browser mode: session.customWSS = false (wss2 in URLs).
+
+Modified 2026 by Daniel Handika:
+- Automatic npm dependency check/install on startup
+- Root route serving site/launcher.html when no query parameters are present
+Licensed under GNU AGPL-3.0-only (see LICENSE).
 */
 
 "use strict";
