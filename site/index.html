@@ -1391,39 +1391,97 @@
 						For advanced URL options and parameters, <a href="https://docs.vdo.ninja/advanced-settings">see the Wiki.</a>
 					</span>
 				</div>
-			</div><div class='directorContainer half' id='directorLinks1' style='display:none;margin-top:0;'>
+			</div><div class='directorContainer half' id='directorLinks1' style='display:none;margin-top:0;vertical-align:top;'>
+				<style>
+					#directorLinks1 .director-actions-row,
+					#directorLinks2 .director-actions-row {
+						display: flex;
+						align-items: center;
+						justify-content: space-between;
+						gap: 8px;
+						margin: 16px 0 6px 0;
+						flex-wrap: nowrap;
+					}
+					#directorLinks1 .director-toggle-wrap,
+					#directorLinks2 .director-toggle-wrap {
+						display: inline-flex;
+						align-items: center;
+						gap: 6px;
+						margin: 0 0 0 6px;
+						white-space: nowrap;
+						flex-shrink: 0;
+					}
+					#directorLinks1 .director-toggle-wrap .switch,
+					#directorLinks2 .director-toggle-wrap .switch {
+						margin: 0;
+						flex-shrink: 0;
+					}
+					#directorLinks1 .director-buttons-group,
+					#directorLinks2 .director-buttons-group {
+						display: inline-flex;
+						align-items: center;
+						justify-content: flex-end;
+						gap: 6px;
+						flex-wrap: nowrap;
+						min-width: 0;
+					}
+					#directorLinks1 .director-buttons-group button,
+					#directorLinks2 .director-buttons-group button {
+						float: none;
+						margin: 0;
+						max-width: none;
+						white-space: nowrap;
+						font-size: 0.95em;
+						padding: 6px 9px;
+					}
+					@media (max-width: 560px) {
+						#directorLinks1 .director-actions-row,
+						#directorLinks2 .director-actions-row {
+							flex-wrap: wrap;
+						}
+						#directorLinks1 .director-buttons-group,
+						#directorLinks2 .director-buttons-group {
+							flex-wrap: wrap;
+							justify-content: flex-start;
+						}
+					}
+				</style>
 				<div class='directorBlock'>
 					<h2 title="Invite a guest or camera source to publish into the group room" style="margin-top: 5px;"><i class="las la-video director-link-icons" ></i><span data-translate="invite-a-guest">INVITE A GUEST</span></h2>
 					<span style="margin:5px; line-height: 1.6;" data-translate='invite-users-to-join'>Guests can use the link to join the group room</span>
 					<a onclick='copyFunction(this,event)' id="director_block_1" class='task grabLinks' data-menu="context-menu" style='cursor:copy;background-color: #0003;'></a>
-					<span style="display:block;">
-						<span style="bottom: 0; margin: 22px 0 0 10px;  position: relative; display:inline-block; max-width:40%;">
+					<div class="director-actions-row">
+						<span class="director-toggle-wrap">
 							<label class="switch" title="If disabled, the invited guest will not be able to see or hear anyone in the room.">
 							<input type="checkbox" checked autocomplete="off" data-param="&do" onchange="updateLinkInverse(1,this);saveDirectorSettings();">
 							<span class="slider"></span>
 						</label>
-							<span data-translate="guests-hear-others" style="line-height:0;position:relative;top:-3px;">Guests hear others</span>
+							<span data-translate="guests-hear-others">Guests hear others</span>
 						</span>
-						<button class='pull-right' onclick='copyFunction(getById("director_block_1"),event)'><i class='las la-copy'></i><span data-translate="copy-link">Copy link</span></button>
-						<button class='pull-right' id="showCustomizerButton1"  onclick='showCustomizer(1,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
-					<span>
+						<div class="director-buttons-group">
+							<button id="quickInviteBtn" type="button" title="Buat link & QR khusus agar guest cukup isi Nama Kamera dan Bitrate tanpa mengetik room atau password" onclick='openQuickInviteModal(event)'><i class='las la-qrcode'></i><span>Invite Cepat</span></button>
+							<button id="showCustomizerButton1" onclick='showCustomizer(1,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
+						</div>
+					</div>
 				</div>
-			</div><div class='directorContainer half' id='directorLinks2' style='display:none;margin-top:0;'>
+			</div><div class='directorContainer half' id='directorLinks2' style='display:none;margin-top:0;vertical-align:top;'>
 				<div class='directorBlock' style="background-color: var(--green-accent);" >
 					<h2 title="Use this link in the OBS Browser Source to capture the video or audio" style="margin-left: 1px;margin-top: 5px;"><i class="las la-th-large director-link-icons" style="margin-right: 6px;" ></i> <span data-translate="capture-a-group-scene">CAPTURE A GROUP SCENE</span></h2>
 					<span style="margin:5px; line-height: 1.6;" data-translate='this-is-obs-browser-source-link'>Use in OBS or other studio software to capture the group video mix</span>
 					<a onclick='copyFunction(this,event)'  data-drag="1" draggable="true"  id="director_block_3" data-menu="context-menu" class='task grabLinks publish' style='cursor:grab;background-color: #0003;'></a>
-					<span style="display:block;">
-						<span style="bottom: 0; margin: 22px 0 0 10px;  position: relative; display:inline-block; max-width:40%;">
+					<div class="director-actions-row">
+						<span class="director-toggle-wrap">
 							<label class="switch" title="If disabled, you must manually add a video to a scene for it to appear.">
 							<input type="checkbox" checked autocomplete="off" data-param="&scene" onchange="updateLinkScene(3,this);saveDirectorSettings();">
 							<span class="slider"></span>
 						</label>
-							<span data-translate="auto-add-guests" style="line-height:0;position:relative;top:-3px;">Auto-add guests</span>
+							<span data-translate="auto-add-guests">Auto-add guests</span>
 						</span>
-						<button class='pull-right' style='font-size:1.15em' onclick='copyFunction(getById("director_block_3"),event)'><i class='las la-copy'></i><span data-translate="copy-link">Copy link</span></button>
-						<button class='pull-right' style='font-size:1.15em' id="showCustomizerButton3"  onclick='showCustomizer(3,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
-					<span>
+						<div class="director-buttons-group">
+							<button id="showCustomizerButton3" onclick='showCustomizer(3,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
+							<button onclick='copyFunction(getById("director_block_3"),event)'><i class='las la-copy'></i><span data-translate="copy-link">Copy link</span></button>
+						</div>
+					</div>
 				</div>
 			</div><div class='directorContainer' id="customizeLinks" style='display:none;margin-top:0;padding-top:15px'>
 				<div class='directorBlock director-customizer-scroll' id="customizeLinks1" style='display:none;margin-top:5px;padding-bottom:0;'>
@@ -3650,5 +3708,135 @@
 			}
 		</script>
 		
+		<div id="quickInviteOverlay" role="dialog" aria-modal="true" aria-labelledby="quickInviteTitle" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.68);align-items:center;justify-content:center;padding:16px;">
+			<div style="width:100%;max-width:440px;background:#1b1c1e;color:#f5f5f5;border:1px solid #35373c;border-radius:12px;padding:20px;box-shadow:0 18px 48px rgba(0,0,0,0.45);font-family:inherit;">
+				<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+					<h3 id="quickInviteTitle" style="margin:0;font-size:1.1rem;font-weight:700;">Invite Cepat (Kamera &amp; Bitrate)</h3>
+					<button type="button" onclick="closeQuickInviteModal()" aria-label="Tutup" style="background:transparent;color:#d0d0d0;border:1px solid #3c3f45;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:0.95rem;">&times;</button>
+				</div>
+				<p style="margin:0 0 14px;font-size:0.88rem;line-height:1.45;color:#c4c2bc;">Bagikan link atau QR ini. User langsung masuk ke form <strong>Nama Kamera &amp; Bitrate</strong> tanpa perlu memasukkan room atau password.</p>
+				<div id="quickInviteQrWrap" style="display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;padding:14px;margin:0 auto 14px;width:fit-content;min-width:210px;min-height:210px;"></div>
+				<input id="quickInviteUrlInput" type="text" readonly style="width:100%;box-sizing:border-box;background:#121315;color:#7ec8ff;border:1px solid #35373c;border-radius:8px;padding:10px 12px;font-size:0.84rem;font-family:monospace;margin-bottom:12px;" onclick="this.select()">
+				<div style="display:flex;gap:8px;flex-wrap:wrap;">
+					<button id="quickInviteCopyBtn" type="button" onclick="copyQuickInviteUrl()" style="flex:1;min-width:120px;background:#c4321c;color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;">Salin Link</button>
+					<a id="quickInviteOpenLink" href="#" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:100px;text-align:center;text-decoration:none;background:#2b2d32;color:#fff;border:1px solid #40434a;border-radius:8px;padding:10px 14px;font-weight:600;">Buka</a>
+				</div>
+			</div>
+		</div>
+		<script>
+			(function () {
+				var qrScriptPromise = null;
+
+				function ensureQrScript() {
+					if (typeof window.QRCode === "function") return Promise.resolve();
+					if (qrScriptPromise) return qrScriptPromise;
+					qrScriptPromise = new Promise(function (resolve, reject) {
+						var s = document.createElement("script");
+						s.src = "./thirdparty/qrcode.min.js";
+						s.onload = resolve;
+						s.onerror = reject;
+						document.head.appendChild(s);
+					});
+					return qrScriptPromise;
+				}
+
+				function buildQuickInviteUrl() {
+					var sourceEl = document.getElementById("director_block_1");
+					var rawHref = sourceEl ? (sourceEl.dataset.raw || sourceEl.href || sourceEl.innerText || "") : "";
+					if (!rawHref) return "";
+					try {
+						var parsed = new URL(rawHref, window.location.href);
+						var target = new URL("./launcher.html", window.location.href);
+						target.search = parsed.search;
+						target.hash = "kamera";
+						return target.toString();
+					} catch (e) {
+						return "";
+					}
+				}
+
+				window.openQuickInviteModal = function (ev) {
+					if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+					var overlay = document.getElementById("quickInviteOverlay");
+					var input = document.getElementById("quickInviteUrlInput");
+					var openLink = document.getElementById("quickInviteOpenLink");
+					var qrWrap = document.getElementById("quickInviteQrWrap");
+					var copyBtn = document.getElementById("quickInviteCopyBtn");
+					var url = buildQuickInviteUrl();
+					if (!overlay || !input || !openLink || !qrWrap) return;
+
+					input.value = url;
+					openLink.href = url || "#";
+					if (copyBtn) copyBtn.textContent = "Salin Link";
+					overlay.style.display = "flex";
+					qrWrap.textContent = "";
+
+					if (!url) {
+						qrWrap.style.color = "#222";
+						qrWrap.textContent = "Link room belum tersedia.";
+						return;
+					}
+
+					ensureQrScript().then(function () {
+						qrWrap.textContent = "";
+						new window.QRCode(qrWrap, {
+							text: url,
+							width: 196,
+							height: 196,
+							colorDark: "#171715",
+							colorLight: "#FFFFFF",
+							correctLevel: window.QRCode.CorrectLevel.M
+						});
+					}).catch(function () {
+						qrWrap.style.color = "#222";
+						qrWrap.textContent = "QR tidak tersedia.";
+					});
+				};
+
+				window.closeQuickInviteModal = function () {
+					var overlay = document.getElementById("quickInviteOverlay");
+					if (overlay) overlay.style.display = "none";
+				};
+
+				window.copyQuickInviteUrl = function () {
+					var input = document.getElementById("quickInviteUrlInput");
+					var copyBtn = document.getElementById("quickInviteCopyBtn");
+					if (!input || !input.value) return;
+					var done = function () {
+						if (copyBtn) {
+							copyBtn.textContent = "Tersalin!";
+							setTimeout(function () { copyBtn.textContent = "Salin Link"; }, 1800);
+						}
+					};
+					if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+						navigator.clipboard.writeText(input.value).then(done).catch(function () {
+							input.select();
+							document.execCommand("copy");
+							done();
+						});
+					} else {
+						input.select();
+						document.execCommand("copy");
+						done();
+					}
+				};
+
+				document.addEventListener("click", function (ev) {
+					var overlay = document.getElementById("quickInviteOverlay");
+					if (overlay && ev.target === overlay) {
+						window.closeQuickInviteModal();
+					}
+				});
+
+				document.addEventListener("keydown", function (ev) {
+					if (ev.key === "Escape") {
+						var overlay = document.getElementById("quickInviteOverlay");
+						if (overlay && overlay.style.display === "flex") {
+							window.closeQuickInviteModal();
+						}
+					}
+				});
+			})();
+		</script>
 	</body>
 </html>
