@@ -30601,12 +30601,8 @@ async function createRoom(roomname = false, reload = false) {
 
 	if (session.defaultPassword === false && session.password) {
 		passAdd2 = "&password=" + session.password;
-		return generateHash(session.password + session.salt, 4)
-			.then(async function (hash) {
-				passAdd = "&hash=" + hash;
-				await createRoomCallback(passAdd, passAdd2);
-			})
-			.catch(errorlog);
+		passAdd = "&password=" + session.password;
+		await createRoomCallback(passAdd, passAdd2);
 	} else if (session.defaultPassword === false && session.password === false) {
 		passAdd = "&p=0";
 		passAdd2 = "&p=0";

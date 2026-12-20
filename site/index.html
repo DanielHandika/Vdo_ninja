@@ -102,7 +102,51 @@
 		<input id="zoomSlider" type="range" style="display: none;" />
 		<span id="electronDragZone" style="display:none;pointer-events: none; z-index:-10; position:absolute;top:0;left:0;width:100%;height:2%;min-height:20px;"></span>
 		<div id="header">
-			
+			<style>
+				#homeNavBtn {
+					display: inline-flex;
+					align-items: center;
+					gap: 5px;
+					margin: 2px 6px 2px 6px;
+					padding: 4px 10px;
+					border-radius: 6px;
+					border: 1px solid rgba(255, 255, 255, 0.25);
+					background: rgba(255, 255, 255, 0.12);
+					color: #ffffff;
+					text-decoration: none;
+					font-size: 0.85em;
+					font-weight: 600;
+					line-height: 1.2;
+					vertical-align: middle;
+					white-space: nowrap;
+					cursor: pointer;
+					transition: background-color 140ms ease, border-color 140ms ease;
+				}
+				#homeNavBtn:hover {
+					background: rgba(255, 255, 255, 0.24);
+					border-color: rgba(255, 255, 255, 0.45);
+				}
+				#homeNavBtn:focus-visible {
+					outline: 2px solid #7ec8ff;
+					outline-offset: 2px;
+				}
+				#homeNavBtn i {
+					font-size: 1.15em;
+				}
+				.whitetheme #homeNavBtn {
+					color: #222222;
+					background: rgba(0, 0, 0, 0.08);
+					border-color: rgba(0, 0, 0, 0.2);
+				}
+				.whitetheme #homeNavBtn:hover {
+					background: rgba(0, 0, 0, 0.16);
+					border-color: rgba(0, 0, 0, 0.35);
+				}
+			</style>
+			<a id="homeNavBtn" href="./" title="Kembali ke Home" aria-label="Kembali ke Home">
+				<i class="las la-home" aria-hidden="true"></i>
+				<span>Home</span>
+			</a>
 			<a id="logoname" href="./" style="text-decoration: none; color: white; margin: 0 2px 0px 8px;">
 				<span data-translate="logo-header">
 					<span id="qos">V</span>DO.Ninja 
@@ -3719,12 +3763,16 @@
 				<input id="quickInviteUrlInput" type="text" readonly style="width:100%;box-sizing:border-box;background:#121315;color:#7ec8ff;border:1px solid #35373c;border-radius:8px;padding:10px 12px;font-size:0.84rem;font-family:monospace;margin-bottom:12px;" onclick="this.select()">
 				<div style="display:flex;gap:8px;flex-wrap:wrap;">
 					<button id="quickInviteCopyBtn" type="button" onclick="copyQuickInviteUrl()" style="flex:1;min-width:120px;background:#c4321c;color:#fff;border:none;border-radius:8px;padding:10px 14px;font-weight:600;cursor:pointer;">Salin Link</button>
-					<a id="quickInviteOpenLink" href="#" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:100px;text-align:center;text-decoration:none;background:#2b2d32;color:#fff;border:1px solid #40434a;border-radius:8px;padding:10px 14px;font-weight:600;">Buka</a>
 				</div>
 			</div>
 		</div>
 		<script>
 			(function () {
+				var params = new URLSearchParams(window.location.search);
+				if (params.has("hidehome")) {
+					var homeBtn = document.getElementById("homeNavBtn");
+					if (homeBtn) homeBtn.style.display = "none";
+				}
 				var qrScriptPromise = null;
 
 				function ensureQrScript() {
@@ -3759,14 +3807,12 @@
 					if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
 					var overlay = document.getElementById("quickInviteOverlay");
 					var input = document.getElementById("quickInviteUrlInput");
-					var openLink = document.getElementById("quickInviteOpenLink");
 					var qrWrap = document.getElementById("quickInviteQrWrap");
 					var copyBtn = document.getElementById("quickInviteCopyBtn");
 					var url = buildQuickInviteUrl();
-					if (!overlay || !input || !openLink || !qrWrap) return;
+					if (!overlay || !input || !qrWrap) return;
 
 					input.value = url;
-					openLink.href = url || "#";
 					if (copyBtn) copyBtn.textContent = "Salin Link";
 					overlay.style.display = "flex";
 					qrWrap.textContent = "";
