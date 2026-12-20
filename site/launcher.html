@@ -1398,11 +1398,11 @@
 
       <div class="camera-page-header">
         <h1 id="kamera-heading" class="camera-heading" tabindex="-1">Konfigurasi Mode Kamera</h1>
-        <p class="page-subtitle">Isi nama room, password room, nama kamera, dan bitrate video sebelum masuk ke kamera.</p>
+        <p id="kameraSubtitle" class="page-subtitle">Isi nama room, password room, nama kamera, dan bitrate video sebelum masuk ke kamera.</p>
       </div>
 
       <form id="cameraConfigForm" class="form-card" action="/" method="GET" aria-labelledby="kamera-heading" novalidate>
-        <div class="field-group">
+        <div class="field-group" id="roomFieldGroup">
           <label for="roomInput" class="field-label">Nama Room <span class="required-mark" aria-hidden="true">*</span></label>
           <input
             type="text"
@@ -1429,7 +1429,7 @@
           </div>
         </div>
 
-        <div class="field-group">
+        <div class="field-group" id="passwordFieldGroup">
           <label for="passwordInput" class="field-label">Password Room</label>
           <div class="input-affix-wrap" id="passwordWrap">
             <input
@@ -1605,6 +1605,9 @@
       var viewKamera = document.getElementById('view-kamera');
       var launcherHeading = document.getElementById('launcher-heading');
       var kameraHeading = document.getElementById('kamera-heading');
+      var kameraSubtitle = document.getElementById('kameraSubtitle');
+      var roomFieldGroup = document.getElementById('roomFieldGroup');
+      var passwordFieldGroup = document.getElementById('passwordFieldGroup');
       var openQrModalBtn = document.getElementById('openQrModalBtn');
       var qrDialog = document.getElementById('qrDialog');
       var qrCodeBox = document.getElementById('qrCodeBox');
@@ -1779,7 +1782,12 @@
         qrRendered = true;
       }
 
+      var quickInviteParams = new URLSearchParams(window.location.search);
+      var quickRoomValue = (quickInviteParams.get('room') || '').trim();
+      var isQuickInvite = quickRoomValue.length > 0;
+
       function getRouteFromLocation() {
+        if (isQuickInvite) return 'kamera';
         return window.location.hash.toLowerCase() === '#kamera' ? 'kamera' : 'launcher';
       }
 
@@ -1793,13 +1801,27 @@
 
         viewLauncher.hidden = isKamera;
         viewKamera.hidden = !isKamera;
-        brandLauncher.hidden = isKamera;
-        brandKamera.hidden = !isKamera;
+        brandLauncher.hidden = isKamera && !isQuickInvite;
+        brandKamera.hidden = !isKamera || isQuickInvite;
         serverOriginTag.hidden = !isKamera;
 
-        document.title = isKamera
-          ? 'Konfigurasi Mode Kamera | VDO.Ninja'
-          : 'Pilih Mode | VDO.Ninja';
+        if (isQuickInvite) {
+          backToModesBtn.hidden = true;
+          roomFieldGroup.hidden = true;
+          passwordFieldGroup.hidden = true;
+          kameraHeading.textContent = 'Gabung ke Room';
+          kameraSubtitle.textContent = 'Room sudah terhubung otomatis (' + quickRoomValue + '). Cukup isi nama kamera dan bitrate video untuk langsung mulai.';
+          document.title = 'Gabung ke Room | VDO.Ninja';
+        } else {
+          backToModesBtn.hidden = false;
+          roomFieldGroup.hidden = false;
+          passwordFieldGroup.hidden = false;
+          kameraHeading.textContent = 'Konfigurasi Mode Kamera';
+          kameraSubtitle.textContent = 'Isi nama room, password room, nama kamera, dan bitrate video sebelum masuk ke kamera.';
+          document.title = isKamera
+            ? 'Konfigurasi Mode Kamera | VDO.Ninja'
+            : 'Pilih Mode | VDO.Ninja';
+        }
 
         if (opts.moveFocus) {
           var targetHeading = isKamera ? kameraHeading : launcherHeading;
@@ -1840,20 +1862,32 @@
         var camera = cameraInput.value.trim();
         var bitrate = bitrateInput.value.trim();
 
-        if (!room && !password && !camera && !bitrate) {
+        if (!isQuickInvite && !room && !password && !camera && !bitrate) {
           return origin + '/?room=studio-utama&push=kamera1&bitrate=4000';
         }
 
-        var params = new URLSearchParams();
-        if (room) params.set('room', room);
-        if (camera) params.set('push', camera);
-        if (bitrate && isPositiveBitrate(bitrate)) params.set('bitrate', bitrate);
+        var params = isQuickInvite ? new URLSearchParams(quickInviteParams.toString()) : new URLSearchParams();
+        if (room) {
+          params.set('room', room);
+        } else {
+          params.delete('room');
+        }
+        if (camera) {
+          params.set('push', camera);
+        } else {
+          params.delete('push');
+        }
+        if (bitrate && isPositiveBitrate(bitrate)) {
+          params.set('bitrate', bitrate);
+        } else {
+          params.delete('bitrate');
+        }
         if (password) {
-          var hash = computePasswordHash(password);
-          if (hash) {
-            params.set('hash', hash);
-            params.set('password', password);
+          if (!params.has('hash')) {
+            var hash = computePasswordHash(password);
+            if (hash) params.set('hash', hash);
           }
+          params.set('password', password);
         }
 
         var qs = params.toString();
@@ -2166,6 +2200,15 @@
       });
 
       // Initialize state
+      if (isQuickInvite) {
+        roomInput.value = quickRoomValue;
+        var quickPassword = quickInviteParams.get('password');
+        if (quickPassword) passwordInput.value = quickPassword;
+        var quickCamera = quickInviteParams.get('push');
+        if (quickCamera) cameraInput.value = quickCamera;
+        var quickBitrate = quickInviteParams.get('bitrate');
+        if (quickBitrate && isPositiveBitrate(quickBitrate.trim())) bitrateInput.value = quickBitrate.trim();
+      }
       populateDynamicTargets();
       resetSubmitState();
       updatePreview();
