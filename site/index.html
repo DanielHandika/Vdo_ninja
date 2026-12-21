@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4063" />
+		<link rel="stylesheet" href="./main.css?ver=4064" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -219,7 +219,7 @@
 				<span>Chat</span>
 				<span>
 					<a id="popOutChat" onclick="createPopoutChat();"><i class="las la-external-link-alt"></i></a>
-					<a id="closeChat" onclick="toggleChat();">x</i></a>
+					<a id="closeChat" onclick="toggleChat();">x</a>
 				</span>
 			</div>
 			
@@ -231,6 +231,7 @@
 				<input type="text" id="chatInput" autocomplete="off" placeholder="Enter chat message to send" onkeypress="EnterButtonChat(event)" />
 				<button class="chatBarInputButton" onclick="sendChatMessage()">Send</button>
 				<button onclick="toggleFileshare()"><i class="las la-file-upload"></i></button>
+				<button id="closeChatMobile" class="close-chat-mobile" type="button" onclick="toggleChat();" title="Close chat" aria-label="Close chat"><i class="las la-times"></i></button>
 			</div>
 			<div class="resizer"></div>
 		</div>
@@ -3720,7 +3721,7 @@
 			
 		</script>
 		
-		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14254" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14255" onerror="retryStartupOnBackup()"></script>
 		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1110" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.
