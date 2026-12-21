@@ -21464,7 +21464,12 @@ function toggleChat(event = null) {
 	if (session.chat === false) {
 		session.chat = true;
 		chatModule.classList.remove("hidden");
-		getById("chatInput").focus();
+		if (chatModule._keepInBounds) {
+			chatModule._keepInBounds();
+		}
+		if (!session.mobile) {
+			getById("chatInput").focus();
+		}
 		getById("chatNotification").classList.remove("notification", "red");
 		getById("chattoggle").classList.remove("pulsate");
 	} else {
@@ -21566,6 +21571,17 @@ function setupAdjustableChat() {
 	}
 
 	function keepInBounds() {
+		if (chatModule.classList.contains("hidden")) {
+			return;
+		}
+		if (window.innerHeight <= 500 || window.innerWidth <= 768) {
+			chatModule.style.top = '';
+			chatModule.style.left = '';
+			chatModule.style.bottom = '';
+			chatModule.style.right = '';
+			return;
+		}
+
 		const rect = chatModule.getBoundingClientRect();
 
 		if (rect.right > window.innerWidth) {
@@ -21582,6 +21598,8 @@ function setupAdjustableChat() {
 			chatModule.style.bottom = 'auto';
 		}
 	}
+
+	chatModule._keepInBounds = keepInBounds;
 
 	chatModule.querySelector('.resizer').addEventListener('mousedown', initResize);
 	chatModule.querySelector('.chat-header').addEventListener('mousedown', initDrag);

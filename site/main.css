@@ -9409,3 +9409,70 @@ video.viewchroma-source-hidden {
 }
 
 .tipAmountBtn.selected, .tipConfirmBtn { color: #1a1a2e; }
+
+/* Mobile chat close button (bottom bar) & responsive viewport sizing */
+#closeChatMobile {
+	display: none;
+}
+
+@media only screen and (max-width: 768px), only screen and (max-height: 500px) {
+	#closeChat {
+		display: none;
+	}
+	#chatModule {
+		max-height: calc(100vh - 60px);
+		max-height: calc(100dvh - 60px);
+	}
+	#chatBody {
+		height: auto;
+		min-height: 60px;
+		max-height: 35dvh;
+	}
+	.chat-input-area {
+		align-items: center;
+		gap: 4px;
+		padding: 8px;
+	}
+	#chatInput {
+		min-width: 0;
+		margin-right: 0;
+	}
+	#closeChatMobile {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 36px;
+		min-height: 36px;
+		padding: 0 8px;
+		margin-left: 2px;
+		background-color: #c0392b;
+		color: #ffffff;
+		border: 1px solid rgba(255, 255, 255, 0.25);
+		border-radius: 8px;
+		font-size: 18px;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+	#closeChatMobile:hover,
+	#closeChatMobile:active {
+		background-color: #e74c3c;
+	}
+}
+
+@media only screen and (max-height: 500px) {
+	#chatModule {
+		bottom: 8px;
+		margin-bottom: 48px !important;
+		max-height: calc(100vh - 64px);
+		max-height: calc(100dvh - 64px);
+	}
+	.chat-header {
+		padding: 6px 10px;
+	}
+	#chatBody {
+		max-height: 28dvh;
+	}
+	#chatModule .resizer {
+		display: none;
+	}
+}
